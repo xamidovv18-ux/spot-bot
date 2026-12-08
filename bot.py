@@ -12,7 +12,8 @@ import pandas as pd
 
 
 
-TOKEN = "9223957380:AAFJ-YtREgHozAVaU-s-9I37ZHvQQGQnCFM"
+TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+
 bot = telebot.TeleBot(TOKEN)
 server = Flask(__name__)
 # Словарь для мгновенного перевода интерфейса
