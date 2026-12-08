@@ -333,7 +333,7 @@ def live_signals_menu(message):
     markup = types.InlineKeyboardMarkup()
     markup.add(types.InlineKeyboardButton("📈 Открыть TradingView", url="https://www.tradingview.com/chart/"))
 
-   try:
+    try:
         bot.edit_message_text(
             f"⚡ Оперативные торговые сигналы (Quantum SuperTrend)\n"
             f"🕒 Время: {current_time}\n\n"
