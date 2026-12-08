@@ -383,34 +383,7 @@ def beginner_guide(message):
     )
     bot.send_message(message.chat.id, guide_text, parse_mode="Markdown")
 
-# Словарь для сохранения языка каждого пользователя
-user_languages = {}
 
-@bot.message_handler(func=lambda message: message.text in ["🌐 Изменить язык / Change Language", "🌐 Tilni tanlash / O'zbekcha"])
-def change_language_menu(message):
-    track_user(message)
-    user_id = message.from_user.id
-    markup = types.InlineKeyboardMarkup(row_width=3)
-    markup.add(
-        types.InlineKeyboardButton("🇷🇺 Русский", callback_data="lang_ru"),
-        types.InlineKeyboardButton("🇺🇿 O'zbekcha", callback_data="lang_uz"),
-        types.InlineKeyboardButton("🇬🇧 English", callback_data="lang_en")
-    )
-    
-    text = get_text(user_id, "select_lang")
-    bot.send_message(message.chat.id, text, parse_mode="Markdown", reply_markup=markup)
-
-@bot.callback_query_handler(func=lambda call: call.data.startswith("lang_"))
-def set_language_callback(call):
-    lang = call.data.split("_")[1]
-    user_id = call.from_user.id
-    user_languages[user_id] = lang  # Жестко закрепляем язык за пользователем
-    
-    msg = get_text(user_id, "lang_changed")
-    bot.answer_callback_query(call.id, text=f"Language updated!")
-    bot.edit_message_text(msg, chat_id=call.message.chat.id, message_id=call.message.message_id, parse_mode="Markdown")
-
-    bot.send_message(call.message.chat.id, "👇 Главное меню:", reply_markup=get_main_keyboard())
 
 
 @bot.message_handler(func=lambda message: message.text == "📅 Экономический календарь")
