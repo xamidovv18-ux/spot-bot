@@ -140,7 +140,7 @@ def ask_ai(prompt_text, user_id=None):
         }]
     }
     
-     try:
+    try:
         response = requests.post(url, headers=headers, json=payload, timeout=25)
         res_json = response.json()
         
