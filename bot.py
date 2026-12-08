@@ -59,7 +59,8 @@ def calc_quantum_supertrend(df, atr_period=10, factor=3.0):
         (low - prev_close).abs()
     ], axis=1).max(axis=1)
 
-    atr = tr.rolling(atr_period).mean()
+    atr = tr.ewm(alpha=1 / atr_period,     adjust=False).mean()
+
     hl2 = (high + low) / 2.0
     upper = hl2 + factor * atr
     lower = hl2 - factor * atr
