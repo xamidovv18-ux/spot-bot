@@ -333,18 +333,19 @@ def live_signals_menu(message):
     markup = types.InlineKeyboardMarkup()
     markup.add(types.InlineKeyboardButton("📈 Открыть TradingView", url="https://www.tradingview.com/chart/"))
 
-    try:
+        try:
         bot.edit_message_text(
-            f"⚡ **Оперативные торговые сигналы (Quantum SuperTrend)**\n"
-            f"🕒 *Время:* `{current_time}`\n\n"
+            f"⚡ Оперативные торговые сигналы (Quantum SuperTrend)\n"
+            f"🕒 Время: {current_time}\n\n"
             f"{fresh_signals}",
             chat_id=chat_id,
             message_id=sent_msg.message_id,
-            parse_mode="Markdown",
             reply_markup=markup
         )
-    except Exception:
-        bot.send_message(chat_id, f"⚡ **Сигналы ({current_time}):**\n\n{fresh_signals}", parse_mode="Markdown", reply_markup=markup)
+    except Exception as e:
+        print("EDIT MESSAGE ERROR:", e)
+        bot.send_message(chat_id, f"⚡ Сигналы ({current_time}):\n\n{fresh_signals}", reply_markup=markup)
+
 
 
 
