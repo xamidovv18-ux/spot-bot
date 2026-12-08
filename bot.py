@@ -5,6 +5,8 @@ import requests
 import yfinance as yf
 from flask import Flask, request
 from datetime import datetime
+import pandas as pd
+
 
 
 
