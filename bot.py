@@ -588,7 +588,8 @@ def handle_text_messages(message):
 
     # Запрос к Trader AI
     sent_ai = bot.send_message(chat_id, f"🤖 **Trader AI анализирует ваш вопрос...**{limit_note}", parse_mode="Markdown")
-    ai_answer = ask_ai(original_text)
+    ai_answer = ask_ai(original_text, user_id=user_id)
+
     try:
         bot.edit_message_text(f"🤖 **Trader AI (Экспертный анализ):**\n\n{ai_answer}{limit_note}", chat_id=chat_id, message_id=sent_ai.message_id, parse_mode="Markdown")
     except Exception:
