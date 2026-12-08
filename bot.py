@@ -131,8 +131,6 @@ def ask_ai(prompt_text, user_id=None):
     }
 
     system_prompt = lang_instructions.get(lang, lang_instructions["ru"])
-
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={GEMINI_API_KEY}"
     headers = {"Content-Type": "application/json"}
     payload = {
         "contents": [{
@@ -140,22 +138,29 @@ def ask_ai(prompt_text, user_id=None):
         }]
     }
 
-    try:
-        response = requests.post(url, headers=headers, json=payload, timeout=25)
-        res_json = response.json()
+    models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+    last_error = "Неизвестная ошибка ответа API"
 
-        if "candidates" in res_json:
-            for candidate in res_json["candidates"]:
-                if "content" in candidate and "parts" in candidate["content"]:
-                    for part in candidate["content"]["parts"]:
-                        if "text" in part:
-                            return part["text"]
+    for model in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
+        try:
+            response = requests.post(url, headers=headers, json=payload, timeout=25)
+            res_json = response.json()
 
-        print("GEMINI API ERROR RESPONSE:", res_json)
-        err_msg = res_json.get("error", {}).get("message", "Неизвестная ошибка ответа API")
-        return f"⚠️ Ошибка ответа API: {err_msg}"
-    except Exception as e:
-        return f"⚠️ Ошибка: {str(e)}"
+            if "candidates" in res_json:
+                for candidate in res_json["candidates"]:
+                    if "content" in candidate and "parts" in candidate["content"]:
+                        for part in candidate["content"]["parts"]:
+                            if "text" in part:
+                                return part["text"]
+
+            print(f"GEMINI API ERROR ({model}):", res_json)
+            last_error = res_json.get("error", {}).get("message", last_error)
+        except Exception as e:
+            last_error = str(e)
+
+    return f"⚠️ Ошибка ответа API: {last_error}"
+
 
 
 # Меню выбора языка
