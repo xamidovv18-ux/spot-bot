@@ -12,7 +12,7 @@ import pandas as pd
 
 
 
-TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TOKEN = os.environ.get("GEMINI_API_KEY", "").strip()
 
 bot = telebot.TeleBot(TOKEN)
 server = Flask(__name__)
