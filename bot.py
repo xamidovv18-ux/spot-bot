@@ -334,25 +334,48 @@ def premium_menu(message):
 @bot.message_handler(func=lambda message: message.text == "⚡ Живые сигналы (VIP/Free)")
 def live_signals_menu(message):
     track_user(message)
+    user_id = message.from_user.id
     chat_id = message.chat.id
     current_time = datetime.now().strftime("%H:%M:%S | %d.%m.%Y")
-    
+
     sent_msg = bot.send_message(chat_id, f"⚡ **Генерирую свежие торговые сигналы на {current_time}...**", parse_mode="Markdown")
-    
+
+    assets = [
+        ("Bitcoin/USDT", "BTC-USD"),
+        ("Золото XAU/USD", "GC=F"),
+        ("EUR/USD", "EURUSD=X"),
+    ]
+
+    indicators_summary = []
+    for label, ticker in assets:
+        try:
+            df = get_market_data(ticker=ticker, period="5d", interval="15m")
+            if df is not None and len(df) >= 15:
+                ind = calc_quantum_supertrend(df, atr_period=10, factor=3.0)
+                indicators_summary.append(
+                    f"- {label}: цена {ind['price']:.4f}, SuperTrend {ind['st_line']:.4f}, "
+                    f"тренд {ind['trend']}, сигнал {ind['signal']}"
+                )
+            else:
+                indicators_summary.append(f"- {label}: нет достаточно данных для SuperTrend")
+        except Exception as e:
+            indicators_summary.append(f"- {label}: ошибка расчёта ({e})")
+
     signal_prompt = (
-        f"Текущее время: {current_time}. Сгенерируй актуальные торговые сигналы "
-        "для Bitcoin/USDT, Золота XAU/USD и EUR/USD. "
-        "Укажи для каждого: 1. Направление (LONG/SHORT). 2. Точку входа. 3. Stop-Loss. 4. Take-Profit. 5. Расчет для лотов 0.01 и 0.1."
+        f"Текущее время: {current_time}. Данные индикатора Quantum SuperTrend (ATR=10, Factor=3.0, 15m):\n"
+        + "\n".join(indicators_summary)
+        + "\n\nНа основе этих данных сформируй торговые сигналы для каждого актива. "
+        "Укажи: 1. Направление (LONG/SHORT/WAIT). 2. Точку входа. 3. Stop-Loss. 4. Take-Profit. 5. Расчет для лотов 0.01 и 0.1."
     )
-    
-    fresh_signals = ask_ai(signal_prompt)
-    
+
+    fresh_signals = ask_ai(signal_prompt, user_id=user_id)
+
     markup = types.InlineKeyboardMarkup()
     markup.add(types.InlineKeyboardButton("📈 Открыть TradingView", url="https://www.tradingview.com/chart/"))
-    
+
     try:
         bot.edit_message_text(
-            f"⚡ **Оперативные торговые сигналы**\n"
+            f"⚡ **Оперативные торговые сигналы (Quantum SuperTrend)**\n"
             f"🕒 *Время:* `{current_time}`\n\n"
             f"{fresh_signals}",
             chat_id=chat_id,
