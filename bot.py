@@ -121,39 +121,42 @@ def get_user_lang(user_id):
 def ask_ai(prompt_text, user_id=None):
     if not GEMINI_API_KEY:
         return "⚠️ API key not configured."
-    
+
     lang = get_user_lang(user_id) if user_id else "ru"
-    
+
     lang_instructions = {
         "uz": "Siz professional treydersiz. Javobni TO'LIQ O'zbek tilida, aniq va professional tarzda bering: ",
         "en": "You are a professional trader. Answer COMPLETELY in English, accurately and professionally: ",
         "ru": "Ты профессиональный трейдер. Дай точный и профессиональный ответ ПОЛНОСТЬЮ на русском языке: "
     }
-    
+
     system_prompt = lang_instructions.get(lang, lang_instructions["ru"])
-    
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={GEMINI_API_KEY}"
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={GEMINI_API_KEY}"
     headers = {"Content-Type": "application/json"}
     payload = {
         "contents": [{
             "parts": [{"text": f"{system_prompt} {prompt_text}"}]
         }]
     }
-    
+
     try:
         response = requests.post(url, headers=headers, json=payload, timeout=25)
         res_json = response.json()
-        
+
         if "candidates" in res_json:
             for candidate in res_json["candidates"]:
                 if "content" in candidate and "parts" in candidate["content"]:
                     for part in candidate["content"]["parts"]:
                         if "text" in part:
                             return part["text"]
-                            
-        return "⚠️ Ошибка ответа API"
+
+        print("GEMINI API ERROR RESPONSE:", res_json)
+        err_msg = res_json.get("error", {}).get("message", "Неизвестная ошибка ответа API")
+        return f"⚠️ Ошибка ответа API: {err_msg}"
     except Exception as e:
         return f"⚠️ Ошибка: {str(e)}"
+
 
 # Меню выбора языка
 @bot.message_handler(func=lambda message: message.text in ["🌐 Изменить язык / Change Language", "🌐 Tilni tanlash / O'zbekcha"])
