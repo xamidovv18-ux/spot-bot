@@ -36,6 +36,82 @@ LANG_TEXTS = {
 
 user_languages = {}
 
+
+def get_market_data(ticker="BTC-USD", period="5d", interval="15m"):
+    df = yf.download(ticker, period=period, interval=interval, progress=False)
+    if df is None or df.empty:
+        return None
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
+    df = df.rename(columns={"High": "high", "Low": "low", "Close": "close"})
+    return df.dropna(subset=["high", "low", "close"])
+
+def calc_quantum_supertrend(df, atr_period=10, factor=3.0):
+    high = df["high"].astype(float)
+    low = df["low"].astype(float)
+    close = df["close"].astype(float)
+    prev_close = close.shift(1)
+
+    tr = pd.concat([
+        high - low,
+        (high - prev_close).abs(),
+        (low - prev_close).abs()
+    ], axis=1).max(axis=1)
+
+    atr = tr.rolling(atr_period).mean()
+    hl2 = (high + low) / 2.0
+    upper = hl2 + factor * atr
+    lower = hl2 - factor * atr
+
+    final_upper = upper.copy()
+    final_lower = lower.copy()
+    st = pd.Series(index=df.index, dtype=float)
+    direction = pd.Series(index=df.index, dtype=int)
+
+    for i in range(len(df)):
+        if i == 0 or pd.isna(atr.iloc[i]):
+            st.iloc[i] = hl2.iloc[i]
+            direction.iloc[i] = -1
+            continue
+
+        if close.iloc[i - 1] <= final_upper.iloc[i - 1]:
+            final_upper.iloc[i] = min(upper.iloc[i], final_upper.iloc[i - 1])
+        else:
+            final_upper.iloc[i] = upper.iloc[i]
+
+        if close.iloc[i - 1] >= final_lower.iloc[i - 1]:
+            final_lower.iloc[i] = max(lower.iloc[i], final_lower.iloc[i - 1])
+        else:
+            final_lower.iloc[i] = lower.iloc[i]
+
+        if st.iloc[i - 1] == final_upper.iloc[i - 1]:
+            if close.iloc[i] > final_upper.iloc[i]:
+                direction.iloc[i] = -1
+                st.iloc[i] = final_lower.iloc[i]
+            else:
+                direction.iloc[i] = 1
+                st.iloc[i] = final_upper.iloc[i]
+        else:
+            if close.iloc[i] < final_lower.iloc[i]:
+                direction.iloc[i] = 1
+                st.iloc[i] = final_upper.iloc[i]
+            else:
+                direction.iloc[i] = -1
+                st.iloc[i] = final_lower.iloc[i]
+
+    is_bull = direction < 0
+    is_bear = direction > 0
+    buy_sig = is_bull & (~is_bull.shift(1, fill_value=False))
+    sell_sig = is_bear & (~is_bear.shift(1, fill_value=False))
+
+    return {
+        "price": float(close.iloc[-1]),
+        "st_line": float(st.iloc[-1]),
+        "trend": "BULLISH (GREEN)" if is_bull.iloc[-1] else "BEARISH (RED)",
+        "signal": "QUANTUM BUY" if buy_sig.iloc[-1] else ("QUANTUM SELL" if sell_sig.iloc[-1] else "NO NEW CROSS")
+    }
+
+
 def get_user_lang(user_id):
     return user_languages.get(user_id, "ru")
 
