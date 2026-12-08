@@ -140,7 +140,7 @@ def ask_ai(prompt_text, user_id=None):
         }]
     }
     
-    try:
+     try:
         response = requests.post(url, headers=headers, json=payload, timeout=25)
         res_json = response.json()
         
@@ -227,15 +227,13 @@ def show_stats(message):
 
 
 
-        
-        # Безопасное извлечение текста ответа без пустых сбоев
-        candidates = res_json.get("candidates", [])
+                # Безопасное извлечение текста ответа без пустых сбоев
+     candidates = res_json.get("candidates", [])
         if candidates:
             content = candidates[0].get("content", {})
             parts = content.get("parts", [])
             if parts and "text" in parts[0]:
                 return parts[0]["text"]
-        
         return "⚠️ Не удалось получить анализ рынка. Попробуйте еще раз."
     except Exception as e:
         return f"⚠️ Ошибка связи с сервером AI: {str(e)}"
