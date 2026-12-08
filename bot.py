@@ -227,18 +227,6 @@ def show_stats(message):
 
 
 
-                # Безопасное извлечение текста ответа без пустых сбоев
-     candidates = res_json.get("candidates", [])
-        if candidates:
-            content = candidates[0].get("content", {})
-            parts = content.get("parts", [])
-            if parts and "text" in parts[0]:
-                return parts[0]["text"]
-        return "⚠️ Не удалось получить анализ рынка. Попробуйте еще раз."
-    except Exception as e:
-        return f"⚠️ Ошибка связи с сервером AI: {str(e)}"
-
-
 # Главное профессиональное меню со всеми функциями
 def get_main_keyboard():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
